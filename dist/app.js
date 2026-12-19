@@ -34,7 +34,7 @@ const hemi=new THREE.HemisphereLight('#f4eadb','#2a3837',tier==='low'?.95:1.5); 
 const key=new THREE.DirectionalLight('#fff3df',tier==='low'?1.25:2.0); key.position.set(12,18,8); scene.add(key);
 if(tier!=='low'){const fill=new THREE.DirectionalLight('#c7e0ed',.75);fill.position.set(-14,9,-12);scene.add(fill)}
 if(quality.env){const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;pmrem.dispose()}
-const draco=new DRACOLoader(); draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/'); draco.preload();
+const draco=new DRACOLoader(); draco.setDecoderPath('./vendor/three/examples/jsm/libs/draco/'); draco.preload();
 const loader=new GLTFLoader(); loader.setDRACOLoader(draco);
 let model,cameras=[],cameraIndex=0,yaw=0,pitch=-.02,loaded=false,running=false;
 const keys=new Set(),clock=new THREE.Clock(),joy={x:0,y:0};
