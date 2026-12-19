@@ -10,20 +10,42 @@
 <body>
   <main id="app">
     <canvas id="viewport" aria-label="深圳湾1号 34A 三维可行走模型"></canvas>
+    <section id="accessGate" class="access-gate" aria-label="访问验证">
+      <div class="access-card">
+        <div class="eyebrow">MIST ARCHITECTS · PRIVATE VIEW</div>
+        <h1>深圳湾1号 · 34A</h1>
+        <p>请输入访问密码后进入可行走模型。</p>
+        <form id="accessForm" autocomplete="on">
+          <label class="sr-only" for="accessPassword">访问密码</label>
+          <input id="accessPassword" type="password" autocomplete="current-password" placeholder="访问密码" required />
+          <button type="submit">进入模型</button>
+        </form>
+        <p id="accessError" class="access-error" role="alert"></p>
+      </div>
+    </section>
     <div id="loading" class="loading"><div class="loading-card"><div class="eyebrow">MIST ARCHITECTS · 34A</div><h1>正在载入可行走模型</h1><div class="progress"><i id="progressBar"></i></div><p id="progressText">准备场景</p></div></div>
     <header class="topbar">
       <div class="brand"><span class="eyebrow">MIST ARCHITECTS</span><strong>深圳湾1号 · 34A</strong><small>R03 可行走模型</small></div>
       <div class="top-actions"><button id="helpBtn" class="icon-btn" title="操作说明">?</button><button id="fullscreenBtn" class="icon-btn" title="全屏">⛶</button></div>
     </header>
     <section class="hud-card location-card"><div class="eyebrow">当前观察点</div><strong id="locationName">01 · 客餐厅 / 06m40</strong><div class="location-actions"><button id="prevBtn">上一机位</button><button id="nextBtn">下一机位</button></div></section>
-    <section class="hud-card controls-card"><label for="cameraSelect">快速回到机位</label><select id="cameraSelect"></select><div class="chip-row"><button data-room="客餐厅">客餐厅</button><button data-room="主卧">主卧</button><button data-room="主卫">主卫</button><button data-room="阳台">阳台</button><button data-room="厨房">厨房</button></div><div class="visibility-row"><label><input id="hideClutter" type="checkbox"> <span><b>A</b> 隐藏家居杂物</span></label><label><input id="hideFurniture" type="checkbox"> <span><b>B</b> 隐藏家具</span></label></div></section>
-    <section id="helpPanel" class="help-panel" hidden><button id="closeHelp" class="close">×</button><div class="eyebrow">操作方式</div><h2>像进入游戏一样查看</h2><div class="help-grid"><div><b>电脑</b><p>点击画面后用 WASD 行走。按住 Shift 加速。按住鼠标拖动或点击画面后移动鼠标改变视角。Esc 退出视角锁定。</p></div><div><b>手机</b><p>左下角摇杆控制行走。右侧画面滑动改变视角。用上方机位按钮快速回到重要空间。</p></div></div><p class="fine">模型来自 R03 Blender 导出，镜面与玻璃保留材质反射。行走边界用于浏览，不替代施工复尺。</p></section>
-    <div id="joystick" class="joystick" aria-label="行走摇杆"><div class="joystick-ring"><div id="stick" class="stick"></div></div></div>
+    <section class="hud-card controls-card"><label for="cameraSelect">快速回到机位</label><select id="cameraSelect"></select><div class="chip-row"><button data-room="客餐厅">客餐厅</button><button data-room="主卧">主卧</button><button data-room="主卫">主卫</button><button data-room="阳台">阳台</button><button data-room="厨房">厨房</button></div><div class="visibility-note">硬装保留 · 墙 / 地 / 顶 / 固定柜体</div><div class="visibility-row"><label><input id="hideClutter" type="checkbox"> <span><b>A</b> 隐藏杂物</span></label><label><input id="hideFurniture" type="checkbox"> <span><b>B</b> 隐藏家具</span></label></div></section>
+    <section id="helpPanel" class="help-panel" hidden><button id="closeHelp" class="close">×</button><div class="eyebrow">操作方式</div><h2>像进入游戏一样查看</h2><div class="help-grid"><div><b>电脑</b><p>左键点击画面进入观看状态。W / A / S / D 前后左右行走，Shift 加速，移动鼠标改变视角。右键退出观看状态，Esc 也可以退出。点击门扇可以打开或关闭。</p></div><div><b>手机</b><p>左下角左摇杆控制前后左右移动，右侧画面拖动改变视角。右上角全屏按钮进入沉浸模式，顶部机位按钮可快速回到重要空间。</p></div></div><p class="fine">硬装始终保留。A 只隐藏瓶花、床品、鞋包、清洁用品等小物，B 隐藏床、书桌、椅子、沙发等可移动家具。镜面与玻璃保留材质反射，行走边界用于浏览，不替代施工复尺。</p></section>
+    <div id="joystick" class="joystick" aria-label="左摇杆控制行走"><div class="joystick-label">移动</div><div class="joystick-ring"><span class="joy-arrow joy-up">▲</span><span class="joy-arrow joy-down">▼</span><span class="joy-arrow joy-left">◀</span><span class="joy-arrow joy-right">▶</span><div id="stick" class="stick"></div></div></div>
     <button id="runBtn" class="run-btn">行走</button>
     <div id="touchHint" class="touch-hint">滑动右侧画面转向</div>
     <div id="toast" class="toast" role="status"></div>
   </main>
   <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
-  <script type="module" src="./app.js"></script>
+  <script>
+    (async function(){
+      const gate=document.querySelector('#accessGate'), form=document.querySelector('#accessForm'), input=document.querySelector('#accessPassword'), error=document.querySelector('#accessError');
+      async function startApp(){gate.remove(); document.querySelector('#loading').style.display='grid'; const s=document.createElement('script'); s.type='module'; s.src='./app.js'; document.body.appendChild(s)}
+      async function check(){try{const r=await fetch('./auth/status',{credentials:'include',cache:'no-store'});if(r.ok){startApp();return true}}catch(e){}return false}
+      if(await check()) return;
+      form.addEventListener('submit',async e=>{e.preventDefault();error.textContent='';const password=input.value.trim();if(!password)return;try{const r=await fetch('./auth',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({password})});if(r.ok){startApp()}else{error.textContent='密码不正确，请重新输入';input.select()}}catch(err){error.textContent='网络验证失败，请稍后重试'}});
+      input.focus();
+    })();
+  </script>
 </body>
 </html>
